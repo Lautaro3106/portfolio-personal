@@ -1,0 +1,109 @@
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("/type/unbounded-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("/type/unbounded-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --display-weight: 800;
+  --display-leading: .98;
+  --display-tracking: -.015em;
+  --title-scale: .9;
+  --case-scale: .88;
+  --hero-factor: .85;
+  --section-factor: .75;
+  --contact-factor: .8;
+  --project-factor: .8;
+  --case-factor: .75;
+  --space-factor: .88;
+  --hero-space: .92;
+}
+
+.hero .hero-name {
+  font-size: calc(clamp(2.4rem, 9.8cqw, 10.9rem) * var(--hero-factor));
+  font-weight: var(--display-weight);
+  line-height: .87;
+  letter-spacing: -.012em;
+}
+
+:is(.about-title, .display-title, .case-intro h1, .case-copy h2, .project-info h3) {
+  font-weight: var(--display-weight);
+  line-height: var(--display-leading);
+  letter-spacing: var(--display-tracking);
+}
+
+.hero .hero-layout {
+  row-gap: calc(var(--editorial-gap) * var(--space-factor));
+}
+.about-title {
+  font-size: max(1.7rem, calc(var(--section-title) * var(--title-scale) * var(--section-factor)));
+  margin-bottom: calc(clamp(1.1rem, 2.3vw, 2.15rem) * var(--space-factor));
+}
+.project-intro .display-title,
+.stack-section:not(.stack-section-visual) .display-title {
+  font-size: max(1.75rem, calc(clamp(3rem, 9vw, 10rem) * var(--title-scale) * var(--section-factor)));
+}
+.stack-section-visual .display-title {
+  font-size: max(1.7rem, calc(var(--section-title) * var(--title-scale) * var(--section-factor)));
+}
+.project-info h3 {
+  font-size: max(1.2rem, calc(clamp(1.9rem, 4.4vw, 4.9rem) * var(--case-scale) * var(--project-factor)));
+}
+.contact-section h2 {
+  font-size: max(1.55rem, calc(clamp(2.2rem, 9.1vw, 9.1rem) * var(--title-scale) * var(--contact-factor)));
+}
+.case-intro h1 {
+  font-size: max(1.65rem, calc(clamp(2.5rem, 8.5vw, 8rem) * var(--case-scale) * var(--case-factor)));
+}
+.about-section {
+  padding-block-start: calc(var(--section-space) * var(--space-factor));
+}
+.project-intro {
+  margin-bottom: calc(clamp(.65rem, 1.5vw, 1.35rem) * var(--space-factor));
+}
+.stack-section {
+  padding-block: calc(var(--section-space) * var(--space-factor));
+}
+.contact-section {
+  padding-block: calc(clamp(3.25rem, 6.5vw, 6rem) * var(--space-factor));
+}
+.contact-section .contact-body {
+  margin-top: calc(clamp(1.45rem, 3vw, 2.5rem) * var(--space-factor));
+}
+.case-intro {
+  padding-block: calc(clamp(3rem, 8vw, 8rem) * var(--space-factor)) calc(clamp(2.6rem, 5vw, 5rem) * var(--space-factor));
+}
+.stack-exhibit-row h3 { font-weight: 650; }
+
+@media (46rem < width <= 62rem) {
+  :root { --hero-factor: .88; }
+}
+
+@media (max-width: 46rem) {
+  :root {
+    --hero-factor: .92;
+    --section-factor: .84;
+    --contact-factor: .88;
+    --project-factor: .87;
+    --case-factor: .84;
+  }
+  .hero .hero-name {
+    font-size: max(1.45rem, calc(clamp(1.5rem, 10.5cqw, 4.5rem) * var(--hero-factor)));
+  }
+  .hero .hero-layout {
+    grid-template-rows: max(8rem, calc(clamp(8.85rem, 40vw, 13rem) * var(--hero-space))) auto;
+    row-gap: calc(clamp(1rem, 4vw, 1.55rem) * var(--space-factor));
+  }
+  .stack-exhibit-row { grid-template-columns: minmax(0, 1fr); }
+}

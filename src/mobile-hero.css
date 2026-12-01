@@ -1,0 +1,65 @@
+.mobile-hero-backdrop { display: none; }
+
+@media (46rem < width <= 55rem) and (pointer: coarse) {
+  .hero .hero-art-lp { width: 46%; opacity: .85; }
+}
+
+@media (max-width: 46rem) {
+  .hero .hero-art-lp { display: none; }
+  .hero .hero-layout {
+    grid-template: "name" minmax(clamp(8.85rem, 40vw, 13rem), auto) "profile" auto / minmax(0, 1fr);
+    justify-items: start;
+    row-gap: clamp(1rem, 4vw, 1.55rem);
+    padding-block: clamp(2rem, 8vw, 3.5rem) clamp(1.75rem, 7vw, 3.25rem);
+  }
+  .hero .hero-name {
+    grid-area: name;
+    width: 100%;
+    font-size: clamp(1.55rem, 12.1cqw, 5rem);
+    transform: none;
+  }
+  .hero .hero-name .name-mask { padding-inline: 0; }
+  .hero .name-mask i { -webkit-text-stroke: .04em var(--paper); }
+  .hero .hero-bottom {
+    grid-area: profile;
+    gap: clamp(.75rem, 3vw, 1rem);
+  }
+  .hero .hero-actions .button {
+    min-height: 2.75rem;
+    gap: .42rem;
+    padding: .62rem clamp(.57rem, 2.1vw, .9rem);
+    font-size: clamp(.76rem, 3.25vw, .845rem);
+  }
+  .hero .hero-actions .button-primary > span { gap: .48rem; }
+  .mobile-hero-backdrop {
+    display: block;
+    position: relative;
+    grid-area: name;
+    justify-self: end;
+    align-self: center;
+    width: clamp(7.9rem, 47cqw, 13rem);
+    aspect-ratio: 462 / 526;
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    background: var(--facet-lit);
+    pointer-events: none;
+  }
+  .mobile-hero-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: .72;
+    clip-path: polygon(72% 31%, 100% 21%, 100% 71%, 75% 63%);
+  }
+}
+
+@media (max-width: 46rem) and (prefers-reduced-motion: no-preference) {
+  .hero[data-entrance="true"] .mobile-hero-backdrop::after {
+    animation: mobile-volt-reveal .82s .3s cubic-bezier(.22,.7,.2,1) both;
+  }
+  @keyframes mobile-volt-reveal {
+    from { opacity: 0; clip-path: polygon(92% 31%, 100% 21%, 100% 29%, 92% 36%); }
+  }
+}

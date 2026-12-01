@@ -1,0 +1,91 @@
+import type { Plugin } from 'vite'
+import { brand } from '../src/config/brand.ts'
+import { profile } from '../src/config/portfolio.ts'
+import { projectHref, projects } from '../src/config/projects.ts'
+import { captureSizes, captureSources } from '../src/config/capture-images.ts'
+
+const marker = '<!-- portfolio:metadata -->'
+const pages = projects.map(project => ({
+  path: projectHref(project),
+  title: `${project.name} | ${profile.name}`,
+  description: project.summary,
+  image: project.gallery[0],
+}))
+const home = {
+  title: `${profile.name} | ${profile.title.replace(' | ', ' ')}`,
+  description: profile.description,
+}
+const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
+const escape = (value: string) => value.replace(/[&<>"]/g, character => entities[character])
+
+export function portfolioPages(siteUrl?: string): Plugin {
+  const site = siteUrl ? new URL(siteUrl) : undefined
+  if (site && (
+    site.protocol !== 'https:' || site.pathname !== '/' || site.search || site.hash || site.port ||
+    site.username || site.password || !site.hostname.includes('.') ||
+    /(?:^|\.)(localhost|test|invalid|local)$/.test(site.hostname) || /^\d+(?:\.\d+){3}$/.test(site.hostname)
+  )) {
+    throw new Error('PORTFOLIO_SITE_URL debe ser el origen HTTPS público, sin ruta ni parámetros.')
+  }
+
+  function htmlFor(template: string, pathname: string): string {
+    if (!template.includes(marker)) throw new Error('Falta el marcador de metadatos del portfolio.')
+    const page = pages.find(item => item.path === pathname)
+    const { title, description } = page ?? home
+    const canonical = site ? new URL(pathname, site).href : undefined
+    const image = site && page ? new URL(page.image.src, site).href : undefined
+    const meta = (kind: string, name: string, value: string) => `<meta ${kind}="${name}" content="${escape(value)}" />`
+    const tags = [
+      `<title>${escape(title)}</title>`,
+      meta('name', 'description', description),
+      meta('property', 'og:type', page ? 'article' : 'website'),
+      meta('property', 'og:locale', 'es_AR'),
+      meta('property', 'og:title', title),
+      meta('property', 'og:description', description),
+      meta('name', 'twitter:card', image ? 'summary_large_image' : 'summary'),
+      meta('name', 'twitter:title', title),
+      meta('name', 'twitter:description', description),
+      `<link rel="icon" href="${brand.svg}" type="image/svg+xml" />`,
+    ]
+    if (canonical) tags.push(`<link rel="canonical" href="${escape(canonical)}" />`, meta('property', 'og:url', canonical))
+    if (image && page) tags.push(
+      meta('property', 'og:image', image),
+      meta('property', 'og:image:alt', page.image.alt),
+      meta('name', 'twitter:image', image),
+      meta('name', 'twitter:image:alt', page.image.alt),
+    )
+    if (page) tags.push(
+      `<link rel="preload" as="image" imagesrcset="${escape(captureSources(page.image.src).srcSet)}" imagesizes="${captureSizes.stage}" fetchpriority="high" />`,
+    )
+    return template.replace(marker, tags.join('\n    '))
+  }
+
+  return {
+    name: 'portfolio-pages',
+    transformIndexHtml(html, context) {
+      if (context.server) return htmlFor(html, context.originalUrl?.split('?')[0].replace(/\/$/, '') ?? '/')
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const entry = bundle['index.html']
+        if (entry?.type !== 'asset' || typeof entry.source !== 'string') {
+          throw new Error('Vite no generó el HTML base del portfolio.')
+        }
+        const template = entry.source
+        const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source })
+        entry.source = htmlFor(template, '/')
+        for (const page of pages) emit(page.path.slice(1) + '.html', htmlFor(template, page.path))
+        emit('robots.txt', 'User-agent: *\nAllow: /\n' + (site ? `Sitemap: ${new URL('/sitemap.xml', site).href}\n` : ''))
+        if (site) {
+          const urls = ['/', ...pages.map(page => page.path)]
+          emit('sitemap.xml',
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+            urls.map(path => `  <url><loc>${escape(new URL(path, site).href)}</loc></url>`).join('\n') +
+            '\n</urlset>\n',
+          )
+        }
+      },
+    },
+  }
+}

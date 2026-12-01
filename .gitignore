@@ -1,0 +1,54 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Active local tools and deployment settings
+/.node-runtime/
+/.npm-cache/
+/.playwright-cli/
+.vercel/
+.codex/
+.agents/
+.vite/
+
+# Test evidence and historical design resources
+/output/
+/resources/archivo-visual/
+/resources/brand/
+playwright-report/
+test-results/
+blob-report/
+__screenshots__/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.npmrc
+.netrc
+
+# Backups, caches and workstation files
+backup/
+backups/
+tmp/
+temp/
+*.bak
+*.backup
+*.old
+*.tmp
+*.swp
+*.log
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/

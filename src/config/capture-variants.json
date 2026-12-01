@@ -1,0 +1,151 @@
+{
+  "/casos/automatizacion/archivos-seleccionados.webp": {
+    "width": 760,
+    "height": 580,
+    "variants": [
+      160,
+      320,
+      480
+    ]
+  },
+  "/casos/automatizacion/clasificacion-empresas.webp": {
+    "width": 1027,
+    "height": 414,
+    "variants": [
+      160,
+      320,
+      480,
+      768
+    ]
+  },
+  "/casos/automatizacion/reportes-por-vendedor.webp": {
+    "width": 1027,
+    "height": 875,
+    "variants": [
+      160,
+      320,
+      480,
+      768
+    ]
+  },
+  "/casos/automatizacion/resumen-mensual.webp": {
+    "width": 874,
+    "height": 260,
+    "variants": [
+      160,
+      320,
+      480,
+      768
+    ]
+  },
+  "/casos/cipolat/catalogo.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/cipolat/inicio.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/cipolat/ordenes.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/cipolat/panel-clientes.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/cipolat/turnos.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/cipolat/vehiculos.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/mauti/admin.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/mauti/inicio.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/mauti/inventario.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  },
+  "/casos/mauti/vendedores.webp": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      160,
+      320,
+      480,
+      768,
+      1024
+    ]
+  }
+}
