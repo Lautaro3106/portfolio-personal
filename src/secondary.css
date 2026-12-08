@@ -16,7 +16,7 @@
 .button { font-weight: 700; letter-spacing: .012em; }
 .button-primary { box-shadow: inset 0 -2px 0 #08090855; }
 .button-outline { border-color: var(--line); }
-.button-outline:not(.pending-link):is(:hover,:focus-visible) { border-color: currentColor; }
+.button-outline:not(.pending-link):focus-visible { border-color: currentColor; }
 .project-info .tags li {
   border: 1px solid var(--line);
   padding: .18rem .48rem;
@@ -24,7 +24,8 @@
   font-weight: 550;
   letter-spacing: .012em;
 }
-.project-info .tags li:hover { border-color: var(--accent); color: var(--accent); }
+.project-info, .project-visual figcaption, .stack-exhibit li, .stack-index li { overflow-wrap: anywhere; }
+.stack-exhibit li { max-width: 100%; }
 .project-info .project-meta { display: flex; flex-wrap: wrap; gap: .45rem .75rem; align-items: center; }
 .project-info .project-meta span { margin: 0; }
 .project-status { color: var(--accent); display: inline-flex; gap: .35rem; align-items: center; font-weight: 650; }
@@ -36,11 +37,10 @@
 .stack-view-picker label { position: relative; cursor: pointer; }
 .stack-view-picker input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .stack-view-picker span { display: flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding: .4rem .75rem; color: var(--muted); font-weight: 650; }
-.stack-view-picker label:hover span { color: var(--accent); }
 .stack-view-picker input:checked + span { color: var(--paper); background: var(--accent); }
 .stack-view-picker input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: -2px; }
+.stack-view-picker input:checked:focus-visible + span { outline-color: var(--paper); }
 .stack-exhibit li { font-weight: 550; }
-.stack-exhibit li:hover { color: var(--accent); }
 
 .contact-section { padding-block: clamp(3.25rem, 6.5vw, 6rem); }
 .contact-section h2 { font-size: clamp(2.2rem, 9.1vw, 9.1rem); padding-bottom: .23em; }
@@ -68,40 +68,34 @@
 .contact-channels .profile-links a > svg:last-child { margin-left: auto; }
 .contact-channels .button { width: 100%; border-color: currentColor; margin-top: .8rem; }
 .contact-channels .button.pending-link { opacity: 1; }
-.contact-channels .button:is(a):hover { background: var(--paper); color: var(--accent); }
 
 @media (max-width: 46rem) {
   .contact-section .contact-body { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .stack-view-panel { animation: stack-view-in .24s ease-out both; }
-  @keyframes stack-view-in { from { opacity: .45; translate: 0 .3rem; } }
-  .button, .project-info .tags li { transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
-  :is(.button, .project-link, .contact-channels a) svg { transition: translate .22s ease; }
-  :is(a.button, .project-link, .contact-channels a):is(:hover,:focus-visible) svg:last-child { translate: .14em -.12em; }
-  .stack-exhibit li:hover .stack-icon { transform: translateY(-4px) scale(1.12) rotate(-5deg); }
-  @supports (animation-timeline: view()) {
-    .about-description > p, .contact-body > p {
-      animation: paragraph-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    @keyframes paragraph-in {
-      from { clip-path: inset(0 0 34% 0); translate: 0 .35rem; }
-      to { clip-path: inset(0); translate: 0; }
-    }
-  }
 }
 
 .contact-channels .contact-email { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .65rem; }
 .contact-channels .contact-email a { min-width: 0; flex: 1 1 15rem; }
 .contact-email a span { overflow-wrap: anywhere; user-select: text; }
 .contact-email button { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .4rem; padding-inline: .5rem; }
-.contact-email button:hover { text-decoration: underline; text-underline-offset: .25em; }
 .contact-body .contact-feedback, .contact-body .contact-location { font-size: .9rem; line-height: 1.4; }
 .contact-feedback { min-height: 1.4em; margin-block: .45rem; font-weight: 700; }
 .contact-location { margin-top: .45rem; }
 .stack-scope { margin-top: 1rem; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  .button-outline:not(.pending-link):hover { border-color: currentColor; }
+  .stack-view-picker label:hover input:not(:checked) + span { color: var(--accent); }
+  .contact-channels a.button:hover { background: var(--paper); color: var(--accent); }
+  .contact-email button:hover { text-decoration: underline; text-underline-offset: .25em; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button { transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
+  :is(a.button, .project-link, .contact-channels a):not([data-magnet="true"]) svg:last-child { transition: translate .22s ease; }
+  :is(a.button, .project-link, .contact-channels a):not([data-magnet="true"]):hover svg:last-child { translate: .14em -.12em; }
+  .hero [data-magnet="true"]:not(:focus-visible) svg {
+    transform: var(--magnet-offset, none);
+    transition: transform 160ms cubic-bezier(.23, 1, .32, 1);
+  }
+}
 @media (max-width: 30rem) {
   .contact-channels .contact-email a { flex-basis: 100%; }
   .contact-email button { margin-inline-start: auto; }

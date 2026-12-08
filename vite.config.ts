@@ -8,6 +8,9 @@ export default defineConfig(({ command, isPreview, mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    portfolioPages(loadEnv(mode, '.', 'PORTFOLIO_').PORTFOLIO_SITE_URL),
+    portfolioPages(
+      loadEnv(mode, '.', 'PORTFOLIO_').PORTFOLIO_SITE_URL ??
+        (command === 'build' && mode === 'production' ? 'https://lautaropautasso.vercel.app' : undefined),
+    ),
   ],
 }))

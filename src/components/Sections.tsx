@@ -7,7 +7,7 @@ import { updateScene, useScrollScene } from '../effects/useScrollScene'
 import { BrandMark } from './BrandMark'
 import { HeroAperture } from './HeroAperture'
 import { brand } from '../config/brand'
-import { moveMagnet, resetMagnet, useHeroAperture } from '../effects/aperture'
+import { useCtaMagnet, useHeroAperture } from '../effects/aperture'
 
 function SocialIcon({ icon }: { icon: typeof faGithub }) {
   const [width, height, , , path] = icon.icon
@@ -70,6 +70,7 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null)
   useScrollScene(ref, editorialEffects.heroScroll, updateHeroTravel)
   const aperture = useHeroAperture(ref)
+  const magnet = useCtaMagnet()
   const [firstName, ...surname] = profile.name.split(' ')
   const [role, specialty] = profile.title.split(' | ')
 
@@ -89,7 +90,7 @@ export function Hero() {
             <p className="hero-description">{profile.description}</p>
           </div>
           <div className="hero-actions">
-            <a className="button button-primary" href="#proyectos" data-magnet={editorialEffects.magneticActions} onPointerMove={editorialEffects.magneticActions ? moveMagnet : undefined} onPointerLeave={editorialEffects.magneticActions ? resetMagnet : undefined}><span>Explorar proyectos <ArrowUpRight size={19} aria-hidden="true" /></span></a>
+            <a ref={magnet} className="button button-primary" href="#proyectos" data-magnet={editorialEffects.magneticActions}><span>Explorar proyectos <ArrowUpRight size={19} aria-hidden="true" /></span></a>
             <CVLink />
           </div>
         </div>
@@ -157,7 +158,7 @@ export function Stack() {
         </fieldset>
       </div>
       {isVisual ? (
-        <div className="stack-exhibit stack-view-panel">
+        <div className="stack-exhibit">
           {stack.map(({ title, items }) => (
             <div key={title} className="stack-exhibit-row">
               <h3>{title}</h3>
@@ -174,7 +175,7 @@ export function Stack() {
           ))}
         </div>
       ) : (
-      <div className="stack-index stack-view-panel">
+      <div className="stack-index">
         {stack.map(({ title, items }, index) => (
           <details key={title} name="stack-category" open={index === 0}>
             <summary>{title}<Plus aria-hidden="true" size={24} /></summary>

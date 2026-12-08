@@ -2,17 +2,26 @@ import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from 'lucide-react'
 import { projectHref, projects } from '../config/projects'
 import type { Project } from '../config/projects'
-import { captureSizes, captureSources } from '../config/capture-images'
+import { captureSizes, captureSources, captureStageSources } from '../config/capture-images'
 import { BrandMark } from './BrandMark'
 import './project-detail.css'
 
 function CaptureGallery({ project }: { project: Project }) {
   const [index, setIndex] = useState(0)
   const [viewerOpen, setViewerOpen] = useState(false)
+  const [failedImages, setFailedImages] = useState<ReadonlySet<string>>(() => new Set())
   const { gallery } = project
   const image = gallery[index]
   const viewer = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
+  const nextCapture = useRef<HTMLButtonElement>(null)
+  const stageFailed = failedImages.has('stage:' + image.src)
+  const viewerFailed = failedImages.has('viewer:' + image.src)
+  const expandDisabled = stageFailed || viewerFailed
+  const markFailed = (rendition: 'stage' | 'viewer' | 'thumb', src: string) => {
+    const key = rendition + ':' + src
+    setFailedImages(current => current.has(key) ? current : new Set(current).add(key))
+  }
   const move = (delta: number) => setIndex(current => (current + delta + gallery.length) % gallery.length)
   return (
     <section className="case-gallery" aria-labelledby="case-gallery-title"
@@ -27,29 +36,48 @@ function CaptureGallery({ project }: { project: Project }) {
         <h2 id="case-gallery-title">Capturas del proyecto</h2>
         <div className="case-gallery-arrows">
           <button type="button" onClick={() => move(-1)} aria-label="Captura anterior"><ArrowLeft size={19} /></button>
-          <button type="button" onClick={() => move(1)} aria-label="Captura siguiente"><ArrowRight size={19} /></button>
+          <button type="button" ref={nextCapture} onClick={() => move(1)} aria-label="Captura siguiente"><ArrowRight size={19} /></button>
         </div>
       </div>
       <figure className="case-gallery-figure">
-        <div className="case-stage"><img key={image.src} {...captureSources(image.src)} sizes={captureSizes.stage} alt={image.alt} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" /></div>
-        <figcaption><span aria-live="polite">{image.caption} · {index + 1} / {gallery.length}</span>
-          <button className="case-expand" type="button" ref={opener} aria-haspopup="dialog" onClick={() => { viewer.current?.showModal(); setViewerOpen(true) }}>
+        <div className="case-stage">
+          {stageFailed ? <p className="case-image-fallback" aria-hidden="true">Captura no disponible</p> : (
+            <img key={image.src} {...captureStageSources(image.src)} alt={image.alt} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" onError={() => {
+              if (document.activeElement === opener.current) nextCapture.current?.focus()
+              markFailed('stage', image.src)
+            }} />
+          )}
+        </div>
+        <figcaption><span aria-live="polite">{image.caption} · {index + 1} / {gallery.length}
+          {expandDisabled ? <span className="sr-only">{stageFailed ? '. Captura no disponible.' : '. Ampliación no disponible.'}</span> : null}
+        </span>
+          <button className="case-expand" type="button" ref={opener} disabled={expandDisabled} aria-haspopup="dialog" onClick={() => { viewer.current?.showModal(); setViewerOpen(true) }}>
             <Maximize2 size={16} aria-hidden="true" /> Ampliar captura
           </button>
         </figcaption>
       </figure>
-      <dialog className="case-viewer" ref={viewer} aria-labelledby="case-viewer-title" onClose={() => { setViewerOpen(false); opener.current?.focus() }}>
+      <dialog className="case-viewer" ref={viewer} aria-labelledby="case-viewer-title" onClose={() => {
+        setViewerOpen(false)
+        if (expandDisabled) nextCapture.current?.focus()
+        else opener.current?.focus()
+      }}>
         <div className="case-viewer-bar">
           <p id="case-viewer-title" aria-live="polite">{image.caption}</p>
           <button type="button" autoFocus aria-label="Cerrar visor" onClick={() => viewer.current?.close()}><X size={21} aria-hidden="true" /></button>
         </div>
-        {viewerOpen && <img src={image.src} alt={image.alt} decoding="async" />}
+        {viewerOpen ? (
+          viewerFailed ? <p className="case-image-fallback" role="status">Ampliación no disponible</p> : (
+            <img key={image.src} src={image.src} alt={image.alt} decoding="async" onError={() => markFailed('viewer', image.src)} />
+          )
+        ) : null}
       </dialog>
       <ol className="case-thumbs">
         {gallery.map((capture, number) => (
           <li key={capture.src}>
             <button type="button" aria-label={capture.caption} aria-pressed={index === number} onClick={() => setIndex(number)}>
-              <img {...captureSources(capture.src, true)} sizes={captureSizes.thumbnail} alt="" loading="lazy" decoding="async" />
+              {failedImages.has('thumb:' + capture.src) ? <span className="case-thumb-fallback" aria-hidden="true" /> : (
+                <img {...captureSources(capture.src, true)} sizes={captureSizes.thumbnail} alt="" loading="lazy" decoding="async" onError={() => markFailed('thumb', capture.src)} />
+              )}
             </button>
           </li>
         ))}

@@ -52,6 +52,7 @@
   "/casos/cipolat/inicio.webp": {
     "width": 1440,
     "height": 1000,
+    "fitStageSizes": true,
     "variants": [
       160,
       320,
@@ -118,6 +119,8 @@
   "/casos/mauti/inicio.webp": {
     "width": 1440,
     "height": 1000,
+    "fitStageSizes": true,
+    "stageVariants": [1120],
     "variants": [
       160,
       320,

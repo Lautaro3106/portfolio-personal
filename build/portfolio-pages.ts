@@ -2,7 +2,7 @@ import type { Plugin } from 'vite'
 import { brand } from '../src/config/brand.ts'
 import { profile } from '../src/config/portfolio.ts'
 import { projectHref, projects } from '../src/config/projects.ts'
-import { captureSizes, captureSources } from '../src/config/capture-images.ts'
+import { captureSources, captureStageSources } from '../src/config/capture-images.ts'
 
 const marker = '<!-- portfolio:metadata -->'
 const pages = projects.map(project => ({
@@ -33,13 +33,17 @@ export function portfolioPages(siteUrl?: string): Plugin {
     const page = pages.find(item => item.path === pathname)
     const { title, description } = page ?? home
     const canonical = site ? new URL(pathname, site).href : undefined
-    const image = site && page ? new URL(page.image.src, site).href : undefined
+    const socialImage = page
+      ? { ...captureSources(page.image.src), src: page.image.src, alt: page.image.alt, type: 'image/webp' }
+      : { src: '/social/portfolio.jpg', alt: profile.name + ' · ' + profile.title, width: 1200, height: 630, type: 'image/jpeg' }
+    const image = site ? new URL(socialImage.src, site).href : undefined
     const meta = (kind: string, name: string, value: string) => `<meta ${kind}="${name}" content="${escape(value)}" />`
     const tags = [
       `<title>${escape(title)}</title>`,
       meta('name', 'description', description),
       meta('property', 'og:type', page ? 'article' : 'website'),
       meta('property', 'og:locale', 'es_AR'),
+      meta('property', 'og:site_name', profile.name),
       meta('property', 'og:title', title),
       meta('property', 'og:description', description),
       meta('name', 'twitter:card', image ? 'summary_large_image' : 'summary'),
@@ -48,15 +52,19 @@ export function portfolioPages(siteUrl?: string): Plugin {
       `<link rel="icon" href="${brand.svg}" type="image/svg+xml" />`,
     ]
     if (canonical) tags.push(`<link rel="canonical" href="${escape(canonical)}" />`, meta('property', 'og:url', canonical))
-    if (image && page) tags.push(
+    if (image) tags.push(
       meta('property', 'og:image', image),
-      meta('property', 'og:image:alt', page.image.alt),
+      meta('property', 'og:image:type', socialImage.type),
+      meta('property', 'og:image:width', String(socialImage.width)),
+      meta('property', 'og:image:height', String(socialImage.height)),
+      meta('property', 'og:image:alt', socialImage.alt),
       meta('name', 'twitter:image', image),
-      meta('name', 'twitter:image:alt', page.image.alt),
+      meta('name', 'twitter:image:alt', socialImage.alt),
     )
-    if (page) tags.push(
-      `<link rel="preload" as="image" imagesrcset="${escape(captureSources(page.image.src).srcSet)}" imagesizes="${captureSizes.stage}" fetchpriority="high" />`,
-    )
+    if (page) {
+      const { srcSet, sizes } = captureStageSources(page.image.src)
+      tags.push(`<link rel="preload" as="image" imagesrcset="${escape(srcSet)}" imagesizes="${escape(sizes)}" fetchpriority="high" />`)
+    }
     return template.replace(marker, tags.join('\n    '))
   }
 
