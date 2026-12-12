@@ -17,10 +17,6 @@
 
   try {
     if (window.location.pathname !== '/' || window.location.hash || sessionStorage.getItem(key) !== null) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      sessionStorage.setItem(key, '1')
-      return
-    }
   } catch {
     return
   }
@@ -34,12 +30,17 @@
     window.removeEventListener('pagehide', finish)
   }
 
+  function isIntroAnimation(event) {
+    return event.target.classList.contains('portfolio-intro') &&
+      (event.animationName === 'intro-finish' || event.animationName === 'intro-reduced-finish')
+  }
+
   function onAnimationEnd(event) {
-    if (event.animationName === 'intro-finish' && event.target.classList.contains('portfolio-intro')) finish()
+    if (isIntroAnimation(event)) finish()
   }
 
   function onAnimationStart(event) {
-    if (event.animationName !== 'intro-finish') return
+    if (!isIntroAnimation(event)) return
     window.clearTimeout(fallback)
     fallback = window.setTimeout(finish, 3900)
   }

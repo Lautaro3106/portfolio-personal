@@ -67,5 +67,23 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-intro-active .portfolio-intro { display: none; }
+  .portfolio-intro-active .portfolio-intro {
+    animation: intro-reduced-finish 700ms ease-out both;
+  }
+
+  .portfolio-intro__curtain { animation: none; }
+
+  .portfolio-intro__mark {
+    animation: intro-reduced-mark 200ms ease-out both;
+  }
+
+  @keyframes intro-reduced-mark {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes intro-reduced-finish {
+    0%, 65% { opacity: 1; }
+    to { opacity: 0; visibility: hidden; }
+  }
 }
