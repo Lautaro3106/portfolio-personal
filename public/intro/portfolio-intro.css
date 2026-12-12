@@ -66,24 +66,56 @@
   to { visibility: hidden; }
 }
 
+.portfolio-intro__fragment { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .portfolio-intro-active .portfolio-intro {
-    animation: intro-reduced-finish 2500ms ease-in-out both;
+    animation: intro-reduced-finish 3650ms ease-in-out both;
   }
 
   .portfolio-intro__curtain { animation: none; }
 
   .portfolio-intro__mark {
-    animation: intro-reduced-mark 500ms ease-in-out both;
+    animation: none;
+    background: transparent;
   }
 
-  @keyframes intro-reduced-mark {
+  .portfolio-intro__fragment {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #080908;
+    animation: intro-reduced-fragment 520ms ease-in-out both;
+  }
+
+  /* Fixed slices overlap slightly so the assembled monogram has no seams. */
+  .portfolio-intro__fragment:nth-child(1) {
+    clip-path: polygon(0 0, 34% 0, 23% 100%, 0 100%);
+    animation-delay: 220ms;
+  }
+
+  .portfolio-intro__fragment:nth-child(2) {
+    clip-path: polygon(33% 0, 57% 0, 46% 100%, 22% 100%);
+    animation-delay: 700ms;
+  }
+
+  .portfolio-intro__fragment:nth-child(3) {
+    clip-path: polygon(56% 0, 81% 0, 70% 100%, 45% 100%);
+    animation-delay: 1180ms;
+  }
+
+  .portfolio-intro__fragment:nth-child(4) {
+    clip-path: polygon(80% 0, 100% 0, 100% 100%, 69% 100%);
+    animation-delay: 1660ms;
+  }
+
+  @keyframes intro-reduced-fragment {
     from { opacity: 0; }
     to { opacity: 1; }
   }
 
   @keyframes intro-reduced-finish {
-    0%, 76% { opacity: 1; }
+    0%, 83.56% { opacity: 1; }
     to { opacity: 0; visibility: hidden; }
   }
 }
