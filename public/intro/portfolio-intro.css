@@ -85,28 +85,32 @@
     position: absolute;
     inset: 0;
     background: #080908;
-    animation: intro-reduced-fragment 520ms ease-in-out both;
+    animation: intro-reduced-fragment var(--fragment-duration) cubic-bezier(.45, .02, .23, 1) var(--fragment-delay) both;
   }
 
   /* Fixed slices overlap slightly so the assembled monogram has no seams. */
   .portfolio-intro__fragment:nth-child(1) {
     clip-path: polygon(0 0, 34% 0, 23% 100%, 0 100%);
-    animation-delay: 220ms;
+    --fragment-delay: 120ms;
+    --fragment-duration: 790ms;
   }
 
   .portfolio-intro__fragment:nth-child(2) {
     clip-path: polygon(33% 0, 57% 0, 46% 100%, 22% 100%);
-    animation-delay: 700ms;
+    --fragment-delay: 525ms;
+    --fragment-duration: 835ms;
   }
 
   .portfolio-intro__fragment:nth-child(3) {
     clip-path: polygon(56% 0, 81% 0, 70% 100%, 45% 100%);
-    animation-delay: 1180ms;
+    --fragment-delay: 905ms;
+    --fragment-duration: 880ms;
   }
 
   .portfolio-intro__fragment:nth-child(4) {
     clip-path: polygon(80% 0, 100% 0, 100% 100%, 69% 100%);
-    animation-delay: 1660ms;
+    --fragment-delay: 1250ms;
+    --fragment-duration: 935ms;
   }
 
   @keyframes intro-reduced-fragment {
@@ -115,7 +119,7 @@
   }
 
   @keyframes intro-reduced-finish {
-    0%, 83.56% { opacity: 1; }
+    0%, 68% { opacity: 1; }
     to { opacity: 0; visibility: hidden; }
   }
 }
