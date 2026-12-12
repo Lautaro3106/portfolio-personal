@@ -1,0 +1,65 @@
+.portfolio-intro {
+  --intro-mark: url('/brand/lp.svg');
+  --intro-size: clamp(42px, 4vw, 52px);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: hidden;
+  animation: intro-finish 3650ms steps(1, end) forwards;
+}
+
+.portfolio-intro__curtain {
+  position: absolute;
+  inset: 0;
+  background: #d4ff00;
+  mask-image: linear-gradient(#000, #000), var(--intro-mark);
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+  mask-size: 100% 100%, 0 0;
+  mask-position: center;
+  animation: intro-aperture 780ms 2800ms cubic-bezier(.45, .02, .23, 1) forwards;
+}
+
+.portfolio-intro__mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--intro-size);
+  aspect-ratio: 462 / 526;
+  transform: translate(-50%, -50%);
+  background: #080908;
+  mask: var(--intro-mark) center / contain no-repeat;
+  animation: intro-draw 1280ms 260ms both 2, intro-mark-out 100ms 2800ms both;
+}
+
+@keyframes intro-draw {
+  0%, 100% { clip-path: inset(0 100% 0 0); }
+  23% { clip-path: inset(0 55% 0 0); }
+  46%, 65% { clip-path: inset(0); }
+  83% { clip-path: inset(0 0 0 58%); }
+}
+
+@keyframes intro-mark-out {
+  to { opacity: 0; }
+}
+
+@keyframes intro-aperture {
+  from {
+    mask-size: 100% 100%, var(--intro-size) auto;
+    mask-position: center, center;
+  }
+  to {
+    /* The inside of the L must cover the viewport at the end of the zoom. */
+    mask-size: 100% 100%, 1100vmax auto;
+    mask-position: center, 32% 71%;
+  }
+}
+
+@keyframes intro-finish {
+  to { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-intro { display: none; }
+}
