@@ -65,13 +65,42 @@ export function portfolioPages(siteUrl?: string): Plugin {
       const { srcSet, sizes } = captureStageSources(page.image.src)
       tags.push(`<link rel="preload" as="image" imagesrcset="${escape(srcSet)}" imagesizes="${escape(sizes)}" fetchpriority="high" />`)
     }
-    return template.replace(marker, tags.join('\n    '))
+    const isHome = pathname === '/'
+    const introHead = isHome
+      ? '<link rel="preload" as="image" href="/brand/lp.svg" />\n    <link rel="stylesheet" href="/intro/portfolio-intro.css" />\n    <script src="/intro/boot.js"></script>'
+      : ''
+    const introBody = isHome ? [
+      '<div class="portfolio-intro" aria-hidden="true">',
+      '  <div class="portfolio-intro__curtain"></div>',
+      '  <div class="portfolio-intro__mark"></div>',
+      '</div>',
+    ].join('\n    ') : ''
+    const staticContent = [
+      '<main class="wrap">',
+      '  <h1>' + escape(page?.title ?? profile.name) + '</h1>',
+      '  <p>' + escape(description) + '</p>',
+      page ? '  <p><a href="/">Volver al portfolio</a></p>' : [
+        '  <ul>',
+        ...pages.map(item => '    <li><a href="' + escape(item.path) + '">' + escape(item.title) + '</a></li>'),
+        '  </ul>',
+      ].join('\n'),
+      '  <p><a href="' + escape(profile.links.cv) + '">Descargar CV</a></p>',
+      '  <p><a href="mailto:' + escape(profile.links.email) + '">Contacto</a></p>',
+      '</main>',
+    ].join('\n')
+    const fallback = '<noscript>' + staticContent + '</noscript>' +
+      (isHome ? '\n    <div id="portfolio-fallback" hidden>' + staticContent + '</div>' : '')
+    return template
+      .replace('<!-- portfolio:fallback -->', fallback)
+      .replace('<!-- portfolio:intro-head -->', introHead)
+      .replace('<!-- portfolio:intro-body -->', introBody)
+      .replace(marker, tags.join('\n    '))
   }
 
   return {
     name: 'portfolio-pages',
     transformIndexHtml(html, context) {
-      if (context.server) return htmlFor(html, context.originalUrl?.split('?')[0].replace(/\/$/, '') ?? '/')
+      if (context.server) return htmlFor(html, context.originalUrl?.split('?')[0].replace(/\/$/, '') || '/')
     },
     generateBundle: {
       order: 'post',

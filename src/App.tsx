@@ -1,13 +1,12 @@
 ﻿import { lazy, Suspense, useState } from 'react'
 import { Navigation } from './components/Navigation'
 import { useEffect } from 'react'
-import { PortfolioIntro } from './components/PortfolioIntro'
 import { Projects } from './components/Projects'
 import { About, Contact, Footer, Hero, Stack } from './components/Sections'
 
 const Terminal = lazy(() => import('./components/Terminal').then(({ Terminal }) => ({ default: Terminal })))
 
-export function App({ showIntro }: { showIntro: boolean }) {
+export function App() {
   const [terminal, setTerminal] = useState(false)
 
   useEffect(() => {
@@ -31,7 +30,6 @@ export function App({ showIntro }: { showIntro: boolean }) {
         <Contact />
       </main>
       <Footer />
-      {showIntro && <PortfolioIntro />}
       {terminal && <Suspense fallback={null}><Terminal onClose={() => setTerminal(false)} /></Suspense>}
     </>
   )

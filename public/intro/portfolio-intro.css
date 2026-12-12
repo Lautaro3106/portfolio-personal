@@ -1,4 +1,8 @@
-.portfolio-intro {
+.portfolio-intro,
+#root:not(:empty) ~ #portfolio-fallback { display: none; }
+
+.portfolio-intro-active .portfolio-intro {
+  display: block;
   --intro-mark: url('/brand/lp.svg');
   --intro-size: clamp(42px, 4vw, 52px);
   position: fixed;
@@ -13,7 +17,6 @@
   position: absolute;
   inset: 0;
   background: #d4ff00;
-  mask-image: linear-gradient(#000, #000), var(--intro-mark);
   mask-repeat: no-repeat;
   mask-composite: exclude;
   mask-size: 100% 100%, 0 0;
@@ -44,12 +47,15 @@
   to { opacity: 0; }
 }
 
+/* Keep the initial curtain opaque while the external SVG loads. */
 @keyframes intro-aperture {
   from {
+    mask-image: linear-gradient(#000, #000), var(--intro-mark);
     mask-size: 100% 100%, var(--intro-size) auto;
     mask-position: center, center;
   }
   to {
+    mask-image: linear-gradient(#000, #000), var(--intro-mark);
     /* The inside of the L must cover the viewport at the end of the zoom. */
     mask-size: 100% 100%, 1100vmax auto;
     mask-position: center, 32% 71%;
@@ -61,5 +67,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-intro { display: none; }
+  .portfolio-intro-active .portfolio-intro { display: none; }
 }
