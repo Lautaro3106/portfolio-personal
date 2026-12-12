@@ -1,4 +1,4 @@
-/* global window, document, sessionStorage */
+/* global window, document, sessionStorage, MutationObserver */
 (() => {
   const root = document.documentElement
   const active = 'portfolio-intro-active'
@@ -17,13 +17,16 @@
 
   try {
     if (window.location.pathname !== '/' || window.location.hash || sessionStorage.getItem(key) !== null) return
-    sessionStorage.setItem(key, '1')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      sessionStorage.setItem(key, '1')
+      return
+    }
   } catch {
     return
   }
 
   function finish() {
+    observer.disconnect()
     root.classList.remove(active)
     window.clearTimeout(fallback)
     document.removeEventListener('animationend', onAnimationEnd)
@@ -41,9 +44,28 @@
     fallback = window.setTimeout(finish, 3900)
   }
 
-  let fallback = window.setTimeout(finish, 3900)
-  document.addEventListener('animationstart', onAnimationStart)
+  let fallback
+  const observer = new MutationObserver(activate)
+
+  function activate() {
+    if (!document.querySelector('.portfolio-intro')) return
+    observer.disconnect()
+
+    try {
+      sessionStorage.setItem(key, '1')
+    } catch {
+      finish()
+      return
+    }
+
+    // The head script can run while the body is still downloading.
+    fallback = window.setTimeout(finish, 3900)
+    document.addEventListener('animationstart', onAnimationStart)
+    document.addEventListener('animationend', onAnimationEnd)
+    root.classList.add(active)
+  }
+
   window.addEventListener('pagehide', finish, { once: true })
-  document.addEventListener('animationend', onAnimationEnd)
-  root.classList.add(active)
+  observer.observe(root, { childList: true, subtree: true })
+  activate()
 })()
