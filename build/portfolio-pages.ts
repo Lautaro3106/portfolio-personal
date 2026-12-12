@@ -67,7 +67,7 @@ export function portfolioPages(siteUrl?: string): Plugin {
     }
     const isHome = pathname === '/'
     const introHead = isHome
-      ? '<link rel="preload" as="image" href="/brand/lp.svg" />\n    <link rel="stylesheet" href="/intro/portfolio-intro.css" />\n    <script src="/intro/boot.js"></script>'
+      ? '<link rel="preload" as="image" href="/brand/lp.svg" />\n    <link rel="stylesheet" href="/intro/portfolio-intro.css" />\n    <link rel="stylesheet" href="/intro/diagnostic.css" />\n    <script src="/intro/boot.js"></script>'
       : ''
     const introBody = isHome ? [
       '<div class="portfolio-intro" aria-hidden="true">',
@@ -91,7 +91,15 @@ export function portfolioPages(siteUrl?: string): Plugin {
     const fallback = '<noscript>' + staticContent + '</noscript>' +
       (isHome ? '\n    <div id="portfolio-fallback" hidden>' + staticContent + '</div>' : '')
     return template
-      .replace('<!-- portfolio:fallback -->', fallback)
+      .replace('<!-- portfolio:fallback -->', fallback + (isHome ? [
+        '<aside id="intro-diagnostic" aria-label="Diagnóstico de introducción">',
+        '  <details open>',
+        '    <summary>Diagnóstico de la intro LP</summary>',
+        '    <p>Enviá una captura de este panel. Para una primera visita, abrí el enlace en una pestaña de incógnito nueva.</p>',
+        '    <pre id="intro-diagnostic-report" aria-live="polite">El script de cabecera todavía no registró eventos.</pre>',
+        '  </details>',
+        '</aside>',
+      ].join('\n') : ''))
       .replace('<!-- portfolio:intro-head -->', introHead)
       .replace('<!-- portfolio:intro-body -->', introBody)
       .replace(marker, tags.join('\n    '))

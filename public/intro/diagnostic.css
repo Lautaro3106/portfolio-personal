@@ -1,0 +1,20 @@
+﻿#intro-diagnostic {
+  position: fixed;
+  z-index: 999;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(480px, calc(100% - 24px));
+  max-height: 55vh;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #62665a;
+  border-radius: 8px;
+  background: #080908;
+  color: #fff;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+.portfolio-intro-active #intro-diagnostic { visibility: hidden; }
+#intro-diagnostic summary { color: #d4ff00; cursor: pointer; font-weight: 700; }
+#intro-diagnostic p { margin: 6px 0; }
+#intro-diagnostic pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
