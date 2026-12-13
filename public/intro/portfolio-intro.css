@@ -66,61 +66,10 @@
   to { visibility: hidden; }
 }
 
-.portfolio-intro__fragment { display: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-intro-active .portfolio-intro {
-    animation: intro-reduced-finish 1872ms cubic-bezier(.45, .02, .23, 1) both;
-  }
+  .portfolio-intro__curtain { animation-name: intro-reduced-reveal; }
 
-  .portfolio-intro__curtain { animation: none; }
-
-  .portfolio-intro__mark {
-    animation: none;
-    background: transparent;
-  }
-
-  .portfolio-intro__fragment {
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: #080908;
-    animation: intro-reduced-fragment var(--fragment-duration) ease var(--fragment-delay) both;
-  }
-
-  /* Timings follow the first normal sweep across each fixed slice. */
-  .portfolio-intro__fragment:nth-child(1) {
-    clip-path: polygon(0 0, 34% 0, 23% 100%, 0 100%);
-    --fragment-delay: 260ms;
-    --fragment-duration: 134.4ms;
-  }
-
-  .portfolio-intro__fragment:nth-child(2) {
-    clip-path: polygon(33% 0, 57% 0, 46% 100%, 22% 100%);
-    --fragment-delay: 344.7ms;
-    --fragment-duration: 258.4ms;
-  }
-
-  .portfolio-intro__fragment:nth-child(3) {
-    clip-path: polygon(56% 0, 81% 0, 70% 100%, 45% 100%);
-    --fragment-delay: 554.3ms;
-    --fragment-duration: 112.3ms;
-  }
-
-  .portfolio-intro__fragment:nth-child(4) {
-    clip-path: polygon(80% 0, 100% 0, 100% 100%, 69% 100%);
-    --fragment-delay: 631.8ms;
-    --fragment-duration: 217ms;
-  }
-
-  @keyframes intro-reduced-fragment {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes intro-reduced-finish {
-    /* 1092 ms: end of the first hold in normal motion. */
-    0%, 58.333333% { opacity: 1; }
-    to { opacity: 0; visibility: hidden; }
+  @keyframes intro-reduced-reveal {
+    to { opacity: 0; }
   }
 }

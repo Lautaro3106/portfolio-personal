@@ -4,9 +4,9 @@ export const profile = {
   location: 'Rafaela, Santa Fe, Argentina',
   description: 'Desarrollo aplicaciones web, sistemas de gestión y automatizaciones para resolver problemas reales.',
   about: [
-    'Soy desarrollador de software con orientación Full Stack y estudiante avanzado de la Tecnicatura Universitaria en Programación en la UTN, con el cursado finalizado y mi trabajo final integrador en desarrollo.',
-    'Tengo experiencia desarrollando aplicaciones web, sistemas de gestión y soluciones de automatización para clientes reales. Me interesa comprender las necesidades de cada proyecto y transformarlas en soluciones tecnológicas funcionales y mantenibles.',
-    'Busco seguir creciendo profesionalmente, aprender nuevas tecnologías y participar en proyectos que me permitan aportar mis conocimientos y enfrentar nuevos desafíos.',
+    'Soy Lautaro Pautasso, desarrollador de software Full Stack.',
+    'Trabajo con cada cliente para entender cómo organiza su día a día. Diseño y desarrollo herramientas que simplifican tareas como gestionar turnos o consolidar planillas de ventas.',
+    'Formación en la UTN · Tecnicatura Universitaria en Programación',
   ],
   links: {
     linkedin: 'https://www.linkedin.com/in/lautaro-pautasso-1271b4360',

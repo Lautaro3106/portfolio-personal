@@ -1,4 +1,5 @@
 ﻿import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { schedule as enqueue, cancel } from '../effects/ticker'
 import { ArrowUpRight, Menu, TerminalSquare, X } from 'lucide-react'
 import { editorialEffects } from '../config/effects'
 import { profile } from '../config/portfolio'
@@ -9,8 +10,9 @@ const sectionLinks = [
   ['perfil', 'Sobre mí'],
   ['proyectos', 'Proyectos'],
   ['stack', 'Stack'],
+  ['contacto', 'Contacto'],
 ] as const
-const sectionIds = [...sectionLinks.map(([id]) => id), 'contacto']
+const sectionIds = sectionLinks.map(([id]) => id)
 
 export function Navigation({ openTerminal }: { openTerminal: () => void }) {
   const [active, setActive] = useState('inicio')
@@ -27,25 +29,31 @@ export function Navigation({ openTerminal }: { openTerminal: () => void }) {
   useEffect(() => {
     const sections = sectionIds.map((id) => document.getElementById(id)).reverse()
     const bar = progressBar.current
-    let frame = 0
+    let tops: number[] = []
+    let max = 0
     const update = () => {
-      const max = document.documentElement.scrollHeight - innerHeight
+      if (!tops.length) {
+        max = document.documentElement.scrollHeight - innerHeight
+        tops = sections.map(section => section ? section.getBoundingClientRect().top + scrollY : Infinity)
+      }
       const progress = max > 0 ? scrollY / max : 0
-      const current = sections.find((section) => section && section.getBoundingClientRect().top < innerHeight * 0.36)
+      const current = sections[tops.findIndex(top => top < scrollY + innerHeight * .36)]
       setActive(progress >= 0.99 ? 'contacto' : current?.id ?? 'inicio')
       bar?.style.setProperty('--scroll-progress', String(progress))
     }
-    const schedule = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(update)
-    }
+    const schedule = () => enqueue(update)
+    const measure = () => { tops = []; schedule() }
+    const observer = new ResizeObserver(measure)
+    observer.observe(document.body)
+    for (const section of sections) if (section) observer.observe(section)
     update()
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
+    window.addEventListener('resize', measure)
     return () => {
-      cancelAnimationFrame(frame)
+      cancel(update)
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
     }
   }, [])
 

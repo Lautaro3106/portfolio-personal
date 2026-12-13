@@ -1,3 +1,4 @@
+import { schedule, cancel } from './ticker'
 ﻿import { useEffect } from 'react'
 import type { RefObject } from 'react'
 
@@ -14,18 +15,13 @@ export function useScrollScene(
     if (!element || !enabled) return
 
     const media = matchMedia(query)
-    let frame = 0
+    const render = () => update(element)
     const refresh = () => {
-      if (!media.matches || frame) return
-      frame = requestAnimationFrame(() => {
-        frame = 0
-        update(element)
-      })
+      if (media.matches) schedule(render)
     }
     const onPreferenceChange = () => {
       if (!media.matches) {
-        cancelAnimationFrame(frame)
-        frame = 0
+        cancel(render)
         element.style.removeProperty('--scene')
       }
       refresh()
@@ -37,16 +33,11 @@ export function useScrollScene(
     window.addEventListener('resize', refresh)
     refresh()
     return () => {
-      cancelAnimationFrame(frame)
+      cancel(render)
       resize.disconnect()
       media.removeEventListener('change', onPreferenceChange)
       window.removeEventListener('scroll', refresh)
       window.removeEventListener('resize', refresh)
     }
   }, [ref, enabled, update, query])
-}
-
-export function updateScene(element: HTMLElement) {
-  const { top, height } = element.getBoundingClientRect()
-  element.style.setProperty('--scene', String(clampProgress((innerHeight - top) / (height + innerHeight))))
 }

@@ -1,13 +1,13 @@
-﻿import { useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpRight, Copy, LayoutGrid, List, Mail, Plus } from 'lucide-react'
+﻿import { useState } from 'react'
+import { ArrowDown, ArrowUp, ArrowUpRight, Braces, Copy, Database, LayoutGrid, List, Mail, PanelsTopLeft, Plus } from 'lucide-react'
 import { faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons'
 import { editorialEffects } from '../config/effects'
 import { profile, stack, stackScope } from '../config/portfolio'
-import { updateScene, useScrollScene } from '../effects/useScrollScene'
-import { BrandMark } from './BrandMark'
+import { StackMap } from './StackMap'
+import { useClosingMagnet } from '../effects/useClosingMagnet'
 import { HeroAperture } from './HeroAperture'
 import { brand } from '../config/brand'
-import { useCtaMagnet, useHeroAperture } from '../effects/aperture'
+import { useCtaMagnet } from '../effects/aperture'
 
 function SocialIcon({ icon }: { icon: typeof faGithub }) {
   const [width, height, , , path] = icon.icon
@@ -43,17 +43,12 @@ function ProfileLinks() {
         </li>
       </ul>
       <p className="contact-feedback" role="status">{feedback}</p>
-      <p className="contact-location">{profile.location}</p>
     </>
   )
 }
 
 function CVLink() {
   return <a className="button button-outline" href={profile.links.cv} download>Descargar CV <ArrowDown size={17} aria-hidden="true" /></a>
-}
-function updateHeroTravel(element: HTMLElement) {
-  const bounds = element.getBoundingClientRect()
-  element.style.setProperty('--hero-travel', String(Math.max(0, Math.min(1, -bounds.top / bounds.height))))
 }
 
 function RevealWord({ word }: { word: string }) {
@@ -67,18 +62,16 @@ function RevealWord({ word }: { word: string }) {
 }
 
 export function Hero() {
-  const ref = useRef<HTMLElement>(null)
-  useScrollScene(ref, editorialEffects.heroScroll, updateHeroTravel)
-  const aperture = useHeroAperture(ref)
   const magnet = useCtaMagnet()
   const [firstName, ...surname] = profile.name.split(' ')
   const [role, specialty] = profile.title.split(' | ')
 
   return (
-    <section id="inicio" ref={ref} className="hero" aria-labelledby="hero-title"
+    <div className="hero"
       data-entrance={editorialEffects.heroEntrance}>
       <div className="hero-layout wrap">
-        <HeroAperture aperture={aperture} />
+        <canvas className="contours" aria-hidden="true" />
+        <HeroAperture />
         <div className="mobile-hero-backdrop" style={{ maskImage: `url("${brand.svg}")` }} aria-hidden="true" />
         <h1 id="hero-title" className="hero-name" aria-label={profile.name}>
           <RevealWord word={firstName} />
@@ -95,43 +88,53 @@ export function Hero() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 
 export function About() {
-  const ref = useRef<HTMLElement>(null)
-  useScrollScene(ref, editorialEffects.narrativeScroll, updateScene)
-
   return (
-    <section id="perfil" ref={ref} className="about-section" aria-labelledby="about-title">
+    <div className="about-section">
+      <canvas className="contours" aria-hidden="true" />
       <div className="wrap about-grid">
-        <h2 id="about-title" className="about-title">Sobre mí</h2>
+        <div className="about-plate">
+          <h2 id="about-title" className="about-title">Sobre mí</h2>
+          <svg className="about-drawing" viewBox="0 0 480 340" aria-hidden="true">
+            <g stroke="currentColor" fill="none" strokeWidth=".8">
+              <path strokeDasharray="4 5" d="M5 50H467M5 288H467M122 0V332M360 0V332M27 169H457M240 13V325" />
+              <circle cx="240" cy="169" r="119" />
+              <path d="M56 321 169 7M298 321 411 7M39 50h16m-8-8v16m376 230h16m-8-8v16" />
+            </g>
+            <svg x="115" y="26" width="250" height="286" viewBox="609 219 462 526">
+              <g className="about-trace" fill="none" stroke="currentColor" strokeWidth="1.5">
+                {[1, 2, 3, 4, 5].map(i => <use key={i} href={brand.svg + '#lp'} x={-i * 9} y={i * 5} />)}
+              </g>
+              <use href={brand.svg + '#lp'} fill="#d4ff00" x="-8" y="5" />
+              <use href={brand.svg + '#lp'} fill="#14191d" />
+            </svg>
+          </svg>
+        </div>
         <div className="about-text">
           <p className="about-lead">{profile.about[0]}</p>
-          <div className="about-description">
-            {profile.about.slice(1).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <p className="about-intent">{profile.about[1]}</p>
+          <div>
+            <div className="about-scope">
+              <span><PanelsTopLeft aria-hidden="true" />Interfaz</span>
+              <span><Braces aria-hidden="true" />Lógica</span>
+              <span><Database aria-hidden="true" />Datos</span>
+            </div>
+            <p className="about-education">{profile.about[2]}</p>
           </div>
+          <nav className="about-work" aria-label="Especialidades y proyectos">
+            <h3>Especialidades</h3>
+            <a href="#proyecto-mauti">Aplicaciones web <ArrowUpRight aria-hidden="true" /></a>
+            <a href="#proyecto-cipolat">Sistemas de gestión <ArrowUpRight aria-hidden="true" /></a>
+            <a href="#proyecto-reportes">Automatizaciones <ArrowUpRight aria-hidden="true" /></a>
+          </nav>
         </div>
       </div>
-    </section>
+    </div>
   )
-}
-
-const stackIcons: Record<string, string> = {
-  React: 'react',
-  TypeScript: 'typescript',
-  JavaScript: 'javascript',
-  HTML: 'html5',
-  CSS: 'css3',
-  'Node.js': 'nodejs',
-  NestJS: 'nestjs',
-  MySQL: 'mysql',
-  PostgreSQL: 'postgresql',
-  'Supabase Auth': 'supabase',
-  'Supabase Storage': 'supabase',
-  Python: 'python',
-
 }
 
 const stackViews = [
@@ -157,24 +160,7 @@ export function Stack() {
           ))}
         </fieldset>
       </div>
-      {isVisual ? (
-        <div className="stack-exhibit">
-          {stack.map(({ title, items }) => (
-            <div key={title} className="stack-exhibit-row">
-              <h3>{title}</h3>
-              <ul>
-                {items.map((item) => (
-                  <li key={item}>
-                    {stackIcons[item] && <img className={'stack-icon stack-icon-' + stackIcons[item]} width="26" height="26" loading="lazy" decoding="async"
-                      src={import.meta.env.BASE_URL + 'tecnologias/' + stackIcons[item] + '.svg'} alt="" />}
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      ) : (
+      {isVisual ? <StackMap /> : (
       <div className="stack-index">
         {stack.map(({ title, items }, index) => (
           <details key={title} name="stack-category" open={index === 0}>
@@ -188,13 +174,31 @@ export function Stack() {
 }
 
 export function Contact() {
+  const ref = useClosingMagnet()
   return (
-    <section id="contacto" className="contact-section" aria-labelledby="contact-title" data-motion={editorialEffects.contactMotion}>
-      <div className="wrap">
-        <h2 id="contact-title" className="display-title"><span className="contact-mask"><span>Hablemos</span></span><ArrowUpRight aria-hidden="true" /></h2>
+    <section ref={ref} id="contacto" className="contact-section" aria-labelledby="contact-title" data-motion={editorialEffects.contactMotion}>
+      <canvas className="closing-contours" aria-hidden="true" />
+      <div className="wrap closing-layout">
+        <div className="contact-scale" aria-hidden="true">
+          <svg viewBox="0 0 240 54" preserveAspectRatio="none" fill="none" stroke="currentColor">
+            <path d="M0 45H76L113 8H240M0 53H80L117 16H240" />
+            {Array.from({ length: 25 }, (_, i) => (
+              <path key={i} d={`M${120 + i * 5} 25v${i % 6 ? 9 : 22}`} />
+            ))}
+          </svg>
+        </div>
+        <h2 id="contact-title" className="display-title">
+          <a href={'mailto:' + profile.links.email} aria-label="Hablemos por correo">
+            <span className="contact-mask"><span>Hablemos</span></span>
+            <span className="contact-arrow"><ArrowUpRight aria-hidden="true" /></span>
+          </a>
+        </h2>
         <div className="contact-body">
-          <p>Me interesa conversar sobre oportunidades de desarrollo de software y proyectos en los que pueda aportar como full stack.</p>
-          <div className="contact-channels"><ProfileLinks /><CVLink /></div>
+          <div className="contact-intro">
+            <p>Me interesa conversar sobre oportunidades de desarrollo de software y proyectos en los que pueda aportar como full stack.</p>
+            <CVLink />
+          </div>
+          <div className="contact-channels"><ProfileLinks /></div>
         </div>
       </div>
     </section>
@@ -202,10 +206,14 @@ export function Contact() {
 }
 
 export function Footer() {
+  const ref = useClosingMagnet()
   return (
-    <footer className="site-footer wrap">
-      <span className="footer-identity" role="img" aria-label={profile.name}><BrandMark className="brand-mark" /></span>
-      <a href="#inicio">Volver al inicio <ArrowUp size={16} aria-hidden="true" /></a>
+    <footer ref={ref} className="site-footer">
+      <div className="wrap footer-credit">
+        <span>{profile.location}</span>
+        <small>© {new Date().getFullYear()}</small>
+        <a href="#inicio">Volver al inicio <ArrowUp size={18} aria-hidden="true" /></a>
+      </div>
     </footer>
   )
 }

@@ -8,6 +8,7 @@ import './styles.css'
 import './secondary.css'
 import './mobile-hero.css'
 import './typography.css'
+import './portfolio-v2.css'
 
 
 const route = window.location.pathname.replace(/\/+$/, '')

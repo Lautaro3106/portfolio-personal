@@ -30,17 +30,12 @@
     window.removeEventListener('pagehide', finish)
   }
 
-  function isIntroAnimation(event) {
-    return event.target.classList.contains('portfolio-intro') &&
-      (event.animationName === 'intro-finish' || event.animationName === 'intro-reduced-finish')
-  }
-
   function onAnimationEnd(event) {
-    if (isIntroAnimation(event)) finish()
+    if (event.animationName === 'intro-finish' && event.target.classList.contains('portfolio-intro')) finish()
   }
 
   function onAnimationStart(event) {
-    if (!isIntroAnimation(event)) return
+    if (event.animationName !== 'intro-finish') return
     window.clearTimeout(fallback)
     fallback = window.setTimeout(finish, 3900)
   }

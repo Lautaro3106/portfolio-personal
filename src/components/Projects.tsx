@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { editorialEffects } from '../config/effects'
-import { projectHref, projects } from '../config/projects'
-import { captureSizes, captureSources } from '../config/capture-images'
+import { projects } from '../config/projects'
+import { ProjectScene } from './ProjectScene'
 import { clampProgress, useScrollScene } from '../effects/useScrollScene'
 
 const galleryQuery = '(min-width: 62rem) and (min-height: 43rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
@@ -14,25 +13,16 @@ function getSceneTargets(rail: HTMLElement) {
   return {
     progress: rail.querySelector<HTMLElement>('.project-progress'),
     track: rail.querySelector<HTMLElement>('.project-track'),
-    slides: Array.from(rail.querySelectorAll('.project-slide'), (slide) => ({
-      visual: slide.querySelector<HTMLElement>('.project-visual'),
-      number: slide.querySelector<HTMLElement>('.project-number'),
-      figure: slide.querySelector<HTMLElement>('figure'),
-      info: slide.querySelector<HTMLElement>('.project-info'),
-    })),
+    slides: rail.querySelectorAll<HTMLElement>('.project-slide'),
   }
 }
 
 function clearScene({ progress, track, slides }: ReturnType<typeof getSceneTargets>) {
   progress?.style.removeProperty('--scene')
   track?.style.removeProperty('--project-track-scene')
-  for (const { visual, number, figure, info } of slides) {
-    visual?.style.removeProperty('--project-fold-scene')
-    visual?.style.removeProperty('--project-distance')
-    number?.style.removeProperty('--project-number-scene')
-    figure?.style.removeProperty('--project-offset')
-    figure?.style.removeProperty('--project-distance')
-    info?.style.removeProperty('--project-distance')
+  for (const layer of slides) {
+    layer.style.removeProperty('--wipe')
+    layer.style.removeProperty('--shift')
   }
 }
 
@@ -49,18 +39,14 @@ export function Projects() {
     const header = document.querySelector('header')?.offsetHeight ?? 0
     const progress = distance > 0 ? clampProgress((header - element.getBoundingClientRect().top) / distance) : 0
     const value = String(progress)
+    if (scene.progress?.style.getPropertyValue('--scene') === value) return
     scene.progress?.style.setProperty('--scene', value)
     scene.track?.style.setProperty('--project-track-scene', value)
     if (editorialEffects.projectParallax) {
-      scene.slides.forEach(({ visual, number, figure, info }, index) => {
+      scene.slides.forEach((layer, index) => {
         const offset = progress * lastIndex - index
-        const distance = String(clampProgress(Math.abs(offset)))
-        visual?.style.setProperty('--project-fold-scene', value)
-        visual?.style.setProperty('--project-distance', distance)
-        number?.style.setProperty('--project-number-scene', value)
-        figure?.style.setProperty('--project-offset', String(offset))
-        figure?.style.setProperty('--project-distance', distance)
-        info?.style.setProperty('--project-distance', distance)
+        layer.style.setProperty('--wipe', String(clampProgress(1 + offset)))
+        layer.style.setProperty('--shift', String(offset))
       })
     }
     element.dispatchEvent(new CustomEvent('project-index', { detail: Math.round(progress * lastIndex) }))
@@ -104,6 +90,7 @@ export function Projects() {
 
   return (
     <section id="proyectos" className="project-section" aria-labelledby="projects-title">
+      <canvas className="dissolve" aria-hidden="true" />
       <div className="wrap project-intro">
         <h2 id="projects-title" className="display-title">Proyectos</h2>
       </div>
@@ -140,22 +127,7 @@ export function Projects() {
                     if (!rail || !editorialEffects.horizontalProjects || !matchMedia(galleryQuery).matches) return
                     if (!event.currentTarget.contains(event.relatedTarget)) alignProject(rail, index, updateGallery)
                   }}>
-                  <div className="project-composition wrap">
-                    <div className="project-visual">
-                      <figure>
-                        <img {...captureSources(project.gallery[0].src)} sizes={captureSizes.card} alt={project.gallery[0].alt} loading="lazy" decoding="async" />
-                        <figcaption>{project.gallery[0].caption}</figcaption>
-                      </figure>
-                      <span className="project-number" aria-hidden="true">{formatIndex(index)}</span>
-                    </div>
-                    <div className="project-info">
-                      <p className="project-meta"><span className="project-status">{project.status}</span><span className="project-category">{project.category}</span></p>
-                      <h3 id={'title-' + project.id}>{project.name}</h3>
-                      <ul className="tags">{project.technologies.map((technology) => <li key={technology}>{technology}</li>)}</ul>
-                      <p className="project-summary">{project.summary}</p>
-                      <a className="button button-primary" href={projectHref(project)}>Explorar proyecto <ArrowUpRight size={17} aria-hidden="true" /></a>
-                    </div>
-                  </div>
+                  <ProjectScene project={project} />
                 </article>
               ))}
             </div>

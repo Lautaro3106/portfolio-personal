@@ -72,12 +72,7 @@ export function portfolioPages(siteUrl?: string): Plugin {
     const introBody = isHome ? [
       '<div class="portfolio-intro" aria-hidden="true">',
       '  <div class="portfolio-intro__curtain"></div>',
-      '  <div class="portfolio-intro__mark">',
-      '    <span class="portfolio-intro__fragment"></span>',
-      '    <span class="portfolio-intro__fragment"></span>',
-      '    <span class="portfolio-intro__fragment"></span>',
-      '    <span class="portfolio-intro__fragment"></span>',
-      '  </div>',
+      '  <div class="portfolio-intro__mark"></div>',
       '</div>',
     ].join('\n    ') : ''
     const staticContent = [

@@ -20,12 +20,9 @@
   --display-leading: .98;
   --display-tracking: -.015em;
   --title-scale: .9;
-  --case-scale: .88;
   --hero-factor: .85;
   --section-factor: .75;
   --contact-factor: .8;
-  --project-factor: .8;
-  --case-factor: .75;
   --space-factor: .88;
   --hero-space: .92;
 }
@@ -37,7 +34,7 @@
   letter-spacing: -.012em;
 }
 
-:is(.about-title, .display-title, .case-intro h1, .case-copy h2, .project-info h3) {
+:is(.about-title, .display-title) {
   font-weight: var(--display-weight);
   line-height: var(--display-leading);
   letter-spacing: var(--display-tracking);
@@ -57,14 +54,8 @@
 .stack-section-visual .display-title {
   font-size: max(1.7rem, calc(var(--section-title) * var(--title-scale) * var(--section-factor)));
 }
-.project-info h3 {
-  font-size: max(1.2rem, calc(clamp(1.9rem, 4.4vw, 4.9rem) * var(--case-scale) * var(--project-factor)));
-}
 .contact-section h2 {
   font-size: max(1.55rem, calc(clamp(2.2rem, 9.1vw, 9.1rem) * var(--title-scale) * var(--contact-factor)));
-}
-.case-intro h1 {
-  font-size: max(1.65rem, calc(clamp(2.5rem, 8.5vw, 8rem) * var(--case-scale) * var(--case-factor)));
 }
 .about-section {
   padding-block-start: calc(var(--section-space) * var(--space-factor));
@@ -81,10 +72,6 @@
 .contact-section .contact-body {
   margin-top: calc(clamp(1.45rem, 3vw, 2.5rem) * var(--space-factor));
 }
-.case-intro {
-  padding-block: calc(clamp(3rem, 8vw, 8rem) * var(--space-factor)) calc(clamp(2.6rem, 5vw, 5rem) * var(--space-factor));
-}
-.stack-exhibit-row h3 { font-weight: 650; }
 
 @media (46rem < width <= 62rem) {
   :root { --hero-factor: .88; }
@@ -95,8 +82,6 @@
     --hero-factor: .92;
     --section-factor: .84;
     --contact-factor: .88;
-    --project-factor: .87;
-    --case-factor: .84;
   }
   .hero .hero-name {
     font-size: max(1.45rem, calc(clamp(1.5rem, 10.5cqw, 4.5rem) * var(--hero-factor)));
@@ -105,5 +90,4 @@
     grid-template-rows: max(8rem, calc(clamp(8.85rem, 40vw, 13rem) * var(--hero-space))) auto;
     row-gap: calc(clamp(1rem, 4vw, 1.55rem) * var(--space-factor));
   }
-  .stack-exhibit-row { grid-template-columns: minmax(0, 1fr); }
 }

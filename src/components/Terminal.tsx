@@ -7,7 +7,7 @@ import { projects } from '../config/projects'
 const commands = {
   help: 'Comandos disponibles: help, about, skills, projects, contact, cv, clear.\ncv: descarga el CV de Desarrollador de Software Full Stack.',
   cv: <a className="project-link" href={profile.links.cv} download>Descargar CV</a>,
-  about: [profile.name, profile.title, profile.location, ...profile.about].join('\n\n'),
+  about: [profile.name, profile.title, profile.location, ...profile.about.slice(1)].join('\n\n'),
   skills: stackScope + '\n' + stack.map(({ title, items }) => title + ': ' + items.join(', ')).join('\n'),
   projects: projects.map(({ name, status, url }) => name + ' · ' + status + (url ? ' · ' + url : '')).join('\n'),
   contact: Object.entries(profile.links).map(([channel, value]) => channel + ': ' + value).join('\n') + '\n' + profile.location,
